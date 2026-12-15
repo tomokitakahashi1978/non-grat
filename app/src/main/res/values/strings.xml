@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">パチ期待値</string>
+    <string name="app_tagline">回転率・仕事量・遊タイム期待値をリアルタイム計測</string>
+    <string name="nav_counter">計測</string>
+    <string name="nav_simulator">期待値</string>
+    <string name="nav_catalog">機種DB</string>
+    <string name="nav_machines">マイ台</string>
+    <string name="nav_history">収支</string>
+    <string name="open_tutorial">使い方チュートリアル</string>
+    <string name="sign_in_with_google">Googleでログイン</string>
+    <string name="sign_out">ログアウト</string>
+    <string name="sign_out_confirm_title">ログアウトしますか？</string>
+    <string name="sign_out_confirm_body">クラウド上の機種データと稼働履歴は安全に保持されます。</string>
+    <string name="cancel">キャンセル</string>
+    <string name="save">保存</string>
+    <string name="delete">削除</string>
+    <string name="reset">リセット</string>
+    <string name="register_machine">機種登録</string>
+    <string name="machine_settings">機種設定</string>
+    <string name="machine_name_label">機種名</string>
+    <string name="borderline_label">ボーダーライン</string>
+    <string name="exchange_rate_label">交換率</string>
+    <string name="yutime_equipped_label">遊タイム搭載機</string>
+    <string name="yutime_ceiling_label">天井回転数 (例: 299)</string>
+    <string name="yutime_note">※平打ち時のボーダーラインを入力してください。アプリが残り回転数から甘デジ期待値を全自動計算します。</string>
+</resources>

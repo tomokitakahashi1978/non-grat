@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHitSpinsList(l) {
+      let n = l.size();
+      return n <= 20 &&
+             (n <= 0 || (l[0] is int && l[0] >= 0 && l[0] <= 100000)) &&
+             (n <= 1 || (l[1] is int && l[1] >= 0 && l[1] <= 100000)) &&
+             (n <= 2 || (l[2] is int && l[2] >= 0 && l[2] <= 100000)) &&
+             (n <= 3 || (l[3] is int && l[3] >= 0 && l[3] <= 100000)) &&
+             (n <= 4 || (l[4] is int && l[4] >= 0 && l[4] <= 100000)) &&
+             (n <= 5 || (l[5] is int && l[5] >= 0 && l[5] <= 100000)) &&
+             (n <= 6 || (l[6] is int && l[6] >= 0 && l[6] <= 100000)) &&
+             (n <= 7 || (l[7] is int && l[7] >= 0 && l[7] <= 100000)) &&
+             (n <= 8 || (l[8] is int && l[8] >= 0 && l[8] <= 100000)) &&
+             (n <= 9 || (l[9] is int && l[9] >= 0 && l[9] <= 100000)) &&
+             (n <= 10 || (l[10] is int && l[10] >= 0 && l[10] <= 100000)) &&
+             (n <= 11 || (l[11] is int && l[11] >= 0 && l[11] <= 100000)) &&
+             (n <= 12 || (l[12] is int && l[12] >= 0 && l[12] <= 100000)) &&
+             (n <= 13 || (l[13] is int && l[13] >= 0 && l[13] <= 100000)) &&
+             (n <= 14 || (l[14] is int && l[14] >= 0 && l[14] <= 100000)) &&
+             (n <= 15 || (l[15] is int && l[15] >= 0 && l[15] <= 100000)) &&
+             (n <= 16 || (l[16] is int && l[16] >= 0 && l[16] <= 100000)) &&
+             (n <= 17 || (l[17] is int && l[17] >= 0 && l[17] <= 100000)) &&
+             (n <= 18 || (l[18] is int && l[18] >= 0 && l[18] <= 100000)) &&
+             (n <= 19 || (l[19] is int && l[19] >= 0 && l[19] <= 100000));
+    }
+
+    function isValidHitSpins(l) {
+      return l is list && isValidHitSpinsList(l);
+    }
+
+    function isValidHitLog(raw) {
+      return raw is string &&
+             raw.size() <= 480 &&
+             raw.matches('^([0-9]{1,6}:[0-9]{1,6}:[0-9]{1,7}(,[0-9]{1,6}:[0-9]{1,6}:[0-9]{1,7}){0,19})?$');
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidMachine(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+               'userId', 'name', 'border', 'exchangeRate', 'hasYuTime', 'yuTimeCeiling',
+               'startSpins', 'currentSpins', 'investedYen', 'investedBalls', 'outputBalls',
+               'yuTimeRemaining', 'memo', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'border', 'exchangeRate', 'hasYuTime', 'yuTimeCeiling',
+               'startSpins', 'currentSpins', 'accumulatedNormalSpins', 'hitSpins', 'hitLog',
+               'investedYen', 'investedBalls', 'outputBalls',
+               'yuTimeRemaining', 'memo', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.border is number && data.border >= 1 && data.border <= 100 &&
+             data.exchangeRate is number && data.exchangeRate >= 10 && data.exchangeRate <= 100 &&
+             data.hasYuTime is bool &&
+             data.yuTimeCeiling is int && data.yuTimeCeiling >= 0 && data.yuTimeCeiling <= 3000 &&
+             data.startSpins is int && data.startSpins >= 0 && data.startSpins <= 100000 &&
+             data.currentSpins is int && data.currentSpins >= 0 && data.currentSpins <= 100000 &&
+             (!('accumulatedNormalSpins' in data) || (data.accumulatedNormalSpins is int && data.accumulatedNormalSpins >= 0 && data.accumulatedNormalSpins <= 100000)) &&
+             (!('hitSpins' in data) || isValidHitSpins(data.hitSpins)) &&
+             (!('hitLog' in data) || isValidHitLog(data.hitLog)) &&
+             data.investedYen is int && data.investedYen >= 0 && data.investedYen <= 10000000 &&
+             data.investedBalls is int && data.investedBalls >= 0 && data.investedBalls <= 1000000 &&
+             data.outputBalls is int && data.outputBalls >= 0 && data.outputBalls <= 1000000 &&
+             data.yuTimeRemaining is int && data.yuTimeRemaining >= 0 && data.yuTimeRemaining <= 3000 &&
+             data.memo is string && data.memo.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlaySession(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+               'userId', 'machineId', 'machineName', 'normalSpins', 'investedYen',
+               'investedBalls', 'outputBalls', 'rotationRate', 'border', 'exchangeRate',
+               'expectedValueYen', 'actualProfitYen', 'hasYuTime', 'yuTimeRemainingAtStart',
+               'memo', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'machineId', 'machineName', 'normalSpins', 'hitCount', 'investedYen',
+               'investedBalls', 'outputBalls', 'rotationRate', 'border', 'exchangeRate',
+               'expectedValueYen', 'actualProfitYen', 'hasYuTime', 'yuTimeRemainingAtStart',
+               'memo', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             isValidId(data.machineId) &&
+             data.machineName is string && data.machineName.size() >= 1 && data.machineName.size() <= 60 &&
+             data.normalSpins is int && data.normalSpins >= 0 && data.normalSpins <= 100000 &&
+             (!('hitCount' in data) || (data.hitCount is int && data.hitCount >= 0 && data.hitCount <= 100)) &&
+             data.investedYen is int && data.investedYen >= 0 && data.investedYen <= 10000000 &&
+             data.investedBalls is int && data.investedBalls >= 0 && data.investedBalls <= 1000000 &&
+             data.outputBalls is int && data.outputBalls >= 0 && data.outputBalls <= 1000000 &&
+             data.rotationRate is number && data.rotationRate >= 0 && data.rotationRate <= 200 &&
+             data.border is number && data.border >= 1 && data.border <= 100 &&
+             data.exchangeRate is number && data.exchangeRate >= 10 && data.exchangeRate <= 100 &&
+             data.expectedValueYen is int && data.expectedValueYen >= -10000000 && data.expectedValueYen <= 10000000 &&
+             data.actualProfitYen is int && data.actualProfitYen >= -10000000 && data.actualProfitYen <= 10000000 &&
+             data.hasYuTime is bool &&
+             data.yuTimeRemainingAtStart is int && data.yuTimeRemainingAtStart >= 0 && data.yuTimeRemainingAtStart <= 3000 &&
+             data.memo is string && data.memo.size() <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMachineUpdate(userId) {
+      let data = request.resource.data;
+      let prev = resource.data;
+      let changed = data.diff(prev).affectedKeys();
+      return data.userId == prev.userId &&
+             data.createdAt == prev.createdAt &&
+             (
+               // Action: Update machine specifications
+               changed.hasOnly([
+                 'name', 'border', 'exchangeRate', 'hasYuTime', 'yuTimeCeiling',
+                 'yuTimeRemaining', 'memo', 'updatedAt'
+               ]) ||
+               // Action: Update live counter telemetry or reset counter
+               changed.hasOnly([
+                 'startSpins', 'currentSpins', 'accumulatedNormalSpins', 'hitSpins', 'hitLog',
+                 'investedYen', 'investedBalls', 'outputBalls',
+                 'yuTimeRemaining', 'memo', 'updatedAt'
+               ])
+             ) &&
+             isValidMachine(userId);
+    }
+
+    // --- USER-SCOPED SUBCOLLECTIONS ---
+    match /users/{userId}/machines/{machineId} {
+      allow get: if isOwner(userId) && isValidId(machineId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(machineId) &&
+                       isValidMachine(userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(machineId) &&
+                       isValidMachineUpdate(userId);
+
+      allow delete: if isOwner(userId) && isValidId(machineId);
+    }
+
+    match /users/{userId}/sessions/{sessionId} {
+      allow get: if isOwner(userId) && isValidId(sessionId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(sessionId) &&
+                       isValidPlaySession(userId) &&
+                       exists(/databases/$(database)/documents/users/$(userId)/machines/$(incoming().machineId));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(sessionId) &&
+                       isValidPlaySession(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().machineId == existing().machineId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Update session memo
+                         incoming().diff(existing()).affectedKeys().hasOnly(['memo', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(sessionId);
+    }
+  }
+}

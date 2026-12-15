@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "Machine": {
+      "title": "Machine",
+      "description": "Registered pachinko machine specification and active live counter state owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the parent user document."
+        },
+        "name": {
+          "type": "string",
+          "description": "Machine name (1-60 characters)."
+        },
+        "border": {
+          "type": "number",
+          "description": "Flat-play borderline rotations per 1,000 yen (1.0-100.0)."
+        },
+        "exchangeRate": {
+          "type": "number",
+          "description": "Exchange rate in balls per 100 yen, e.g., 28.0 for 3.57 yen/ball (10.0-100.0)."
+        },
+        "hasYuTime": {
+          "type": "boolean",
+          "description": "Whether the machine is equipped with YuTime."
+        },
+        "yuTimeCeiling": {
+          "type": "integer",
+          "description": "Total rotations to trigger YuTime ceiling, e.g., 299 (0-3000)."
+        },
+        "startSpins": {
+          "type": "integer",
+          "description": "Starting spin count when session began (0-100000)."
+        },
+        "currentSpins": {
+          "type": "integer",
+          "description": "Current spin count on the machine counter (0-100000)."
+        },
+        "accumulatedNormalSpins": {
+          "type": "integer",
+          "description": "Optional cumulative normal spins banked from prior jackpot cycles (0-100000)."
+        },
+        "hitSpins": {
+          "type": "array",
+          "description": "Optional list of data-lamp spin counts at which jackpots occurred (max 20 entries)."
+        },
+        "hitLog": {
+          "type": "string",
+          "description": "Optional comma-separated startSpins:hitSpins:bonusBalls records for exact jackpot undo and session-start tracking (max 20 entries, <=480 chars)."
+        },
+        "investedYen": {
+          "type": "integer",
+          "description": "Total cash invested in yen (0-10000000)."
+        },
+        "investedBalls": {
+          "type": "integer",
+          "description": "Total held balls invested (0-1000000)."
+        },
+        "outputBalls": {
+          "type": "integer",
+          "description": "Total balls recovered/won (0-1000000)."
+        },
+        "yuTimeRemaining": {
+          "type": "integer",
+          "description": "Remaining rotations until YuTime triggers (0-3000)."
+        },
+        "memo": {
+          "type": "string",
+          "description": "Optional hall or seat memo (0-200 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "border",
+        "exchangeRate",
+        "hasYuTime",
+        "yuTimeCeiling",
+        "startSpins",
+        "currentSpins",
+        "investedYen",
+        "investedBalls",
+        "outputBalls",
+        "yuTimeRemaining",
+        "memo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlaySession": {
+      "title": "PlaySession",
+      "description": "Completed pachinko play session snapshot recording rotation rate, expected work value, and actual profit.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the parent user document."
+        },
+        "machineId": {
+          "type": "string",
+          "description": "Reference ID of the machine played."
+        },
+        "machineName": {
+          "type": "string",
+          "description": "Snapshot of the machine name at session save time (1-60 characters)."
+        },
+        "normalSpins": {
+          "type": "integer",
+          "description": "Total valid normal spins played during the session (0-100000)."
+        },
+        "investedYen": {
+          "type": "integer",
+          "description": "Cash invested in yen (0-10000000)."
+        },
+        "investedBalls": {
+          "type": "integer",
+          "description": "Held balls invested (0-1000000)."
+        },
+        "outputBalls": {
+          "type": "integer",
+          "description": "Balls recovered (0-1000000)."
+        },
+        "rotationRate": {
+          "type": "number",
+          "description": "Measured rotation rate per 1,000 yen / 250 balls (0.0-200.0)."
+        },
+        "border": {
+          "type": "number",
+          "description": "Effective or flat borderline used for the session (1.0-100.0)."
+        },
+        "exchangeRate": {
+          "type": "number",
+          "description": "Exchange rate in balls per 100 yen (10.0-100.0)."
+        },
+        "expectedValueYen": {
+          "type": "integer",
+          "description": "Calculated expected work value (仕事量) in yen (-10000000 to 10000000)."
+        },
+        "actualProfitYen": {
+          "type": "integer",
+          "description": "Actual profit or loss in yen (-10000000 to 10000000)."
+        },
+        "hasYuTime": {
+          "type": "boolean",
+          "description": "Whether the machine had YuTime enabled."
+        },
+        "yuTimeRemainingAtStart": {
+          "type": "integer",
+          "description": "Remaining spins to YuTime recorded with the session (0-3000)."
+        },
+        "hitCount": {
+          "type": "integer",
+          "description": "Optional total number of jackpots recorded during the session (0-100)."
+        },
+        "memo": {
+          "type": "string",
+          "description": "Optional session note (0-200 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "machineId",
+        "machineName",
+        "normalSpins",
+        "investedYen",
+        "investedBalls",
+        "outputBalls",
+        "rotationRate",
+        "border",
+        "exchangeRate",
+        "expectedValueYen",
+        "actualProfitYen",
+        "hasYuTime",
+        "yuTimeRemainingAtStart",
+        "memo",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/machines/{machineId}": {
+      "schema": { "$ref": "#/entities/Machine" },
+      "description": "Per-user registered pachinko machines and active play counters."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PlaySession" },
+      "description": "Per-user saved pachinko play sessions and expected value logs."
+    }
+  }
+}

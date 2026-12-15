@@ -1,0 +1,6 @@
+{
+  "name": "パチ期待値",
+  "description": "パチンコの機種登録、回転率計測、ボーダー差・仕事量・遊タイム期待値を自動計算して記録できる期待値管理アプリ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
